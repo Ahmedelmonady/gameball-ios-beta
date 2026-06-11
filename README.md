@@ -1,6 +1,6 @@
 # Gameball iOS SDK
 
-[![Version](https://img.shields.io/badge/version-3.1.1-blue.svg)](https://github.com/gameballers/gameball-ios)
+[![Version](https://img.shields.io/badge/version-3.2.0-blue.svg)](https://github.com/gameballers/gameball-ios)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![iOS](https://img.shields.io/badge/iOS-12.0%2B-blue.svg)](https://developer.apple.com/ios/)
 [![Swift](https://img.shields.io/badge/Swift-5.0%2B-orange.svg)](https://swift.org)
@@ -31,14 +31,14 @@ Gameball iOS SDK allows you to integrate customer engagement and loyalty feature
 **Via Package.swift:**
 ```swift
 dependencies: [
-    .package(url: "https://github.com/gameballers/gameball-ios.git", from: "3.1.1")
+    .package(url: "https://github.com/gameballers/gameball-ios.git", from: "3.2.0")
 ]
 ```
 
 **Via Xcode:**
 1. File > Add Packages
 2. Enter repository URL: `https://github.com/gameballers/gameball-ios.git`
-3. Select version: `3.1.1` or later
+3. Select version: `3.2.0` or later
 
 ## Quick Start
 
@@ -209,6 +209,31 @@ struct ContentView: View {
 - Presents the profile widget modally with animation
 - No manual view controller management required
 
+### Widget Events & Dismissal (v3.2.0+)
+
+Pass `widgetEventCallback` to react to events the widget posts (e.g. game completion). Each event is a `[String: Any]` dictionary with a top-level `type` and a nested `metadata`:
+
+```swift
+let request = ShowProfileRequest(
+    customerId: "customer_123",
+    widgetEventCallback: { event in
+        guard let event = event else { return }          // nil = malformed payload
+        let type = event["type"] as? String                       // e.g. "gameCompleted"
+        let metadata = event["metadata"] as? [String: Any] ?? [:]
+        if metadata["hasWon"] as? Bool == true { /* refresh balance, show win UI, … */ }
+    }
+)
+GameballApp.getInstance().showProfile(request)
+```
+
+Dismiss the widget programmatically from your app (no-op when nothing is shown):
+
+```swift
+GameballApp.getInstance().hideProfile()
+```
+
+The widget can also dismiss itself by calling `window.GameballWidget.closeWidget()`.
+
 ## API Methods
 
 The SDK provides the following public methods:
@@ -216,6 +241,7 @@ The SDK provides the following public methods:
 - `initializeCustomer(_:completion:sessionToken:)` - Register/initialize customer with optional token override
 - `sendEvent(_:completion:sessionToken:)` - Track events with optional token override
 - `showProfile(_:presentationStyle:sessionToken:)` - Show profile widget with optional token override
+- `hideProfile()` - Dismiss the currently shown profile widget (no-op when nothing is shown)
 
 ## Advanced Usage
 
